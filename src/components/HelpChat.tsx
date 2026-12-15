@@ -115,7 +115,7 @@ export function HelpChat({ context, onNavigate, onOpenBackup }: HelpChatProps) {
     <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
       {/* Chat Window */}
       {isOpen && (
-        <div className="mb-3 w-[min(360px,calc(100vw-2rem))] h-[min(510px,70vh)] bg-white rounded-3xl border border-[#EEEAE5] shadow-lg shadow-[#3F3532]/8 flex flex-col overflow-hidden">
+        <div className="mb-3 w-[min(360px,calc(100vw-2rem))] h-[min(510px,70vh)] bg-white rounded-3xl border border-[#EEEAE5] shadow-[0_12px_32px_rgba(63,53,50,0.12)] flex flex-col overflow-hidden">
           {/* Header */}
           <div className="px-4 py-3 bg-[#FDF2F4] border-b border-[#F3DCE2] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -245,7 +245,7 @@ export function HelpChat({ context, onNavigate, onOpenBackup }: HelpChatProps) {
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="group flex items-center gap-2 pl-2 pr-3.5 py-2 rounded-full bg-white hover:bg-[#FDF2F4] border border-[#E5C6CE] shadow-md shadow-[#3F3532]/8 transition-all cursor-pointer"
+        className="group flex items-center gap-2 pl-2 pr-3.5 py-2 rounded-full bg-white hover:bg-[#FDF2F4] border border-[#E5C6CE] shadow-[0_6px_20px_rgba(63,53,50,0.12)] transition-all cursor-pointer"
         aria-label={isOpen ? 'Fechar ajuda' : 'Abrir ajuda com Brigadeirinho'}
       >
         <BrigadeirinhoIcon className="w-8 h-8 transition-transform group-hover:scale-105" />
