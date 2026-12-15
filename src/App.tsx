@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BackupModal } from './components/BackupModal'
 import { GoalsView } from './components/GoalsView'
+import { HelpChat } from './components/HelpChat'
 import { IngredientsView } from './components/IngredientsView'
 import { Layout } from './components/Layout'
 import { RecipesView } from './components/RecipesView'
@@ -84,6 +85,19 @@ export function App() {
           />
         )}
       </Layout>
+
+      <HelpChat
+        context={{
+          activeTab,
+          recipesCount: store.state.recipes.length,
+          ingredientsCount: store.state.ingredients.length,
+        }}
+        onNavigate={(tab) => {
+          setActiveTab(tab)
+          if (tab !== 'recipes') setSelectedRecipeId(null)
+        }}
+        onOpenBackup={() => setBackupOpen(true)}
+      />
 
       <BackupModal
         isOpen={backupOpen}
