@@ -54,8 +54,8 @@ export function BackupModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#3F3532]/25 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl w-full max-w-sm border border-[#EEEAE5] overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#3F3532]/25 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+      <div className="bg-white rounded-3xl w-full max-w-sm border border-[#EEEAE5] overflow-hidden animate-scale-in">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#F4F0EC]">
           <h3 className="text-base font-bold text-[#3F3532]">Configurações</h3>
           <button

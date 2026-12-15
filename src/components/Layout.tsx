@@ -85,7 +85,9 @@ export function Layout({
 
       {/* Main Content */}
       <main className="flex-1 pb-24 sm:pb-12">
-        <div className="max-w-xl mx-auto px-4 py-6">{children}</div>
+        <div key={activeTab} className="max-w-xl mx-auto px-4 py-6 animate-fade-up">
+          {children}
+        </div>
       </main>
 
       {/* Mobile Bottom Nav */}

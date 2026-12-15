@@ -115,7 +115,7 @@ export function HelpChat({ context, onNavigate, onOpenBackup }: HelpChatProps) {
     <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
       {/* Chat Window */}
       {isOpen && (
-        <div className="mb-3 w-[min(360px,calc(100vw-2rem))] h-[min(510px,70vh)] bg-white rounded-3xl border border-[#EEEAE5] shadow-[0_12px_32px_rgba(63,53,50,0.12)] flex flex-col overflow-hidden">
+        <div className="mb-3 w-[min(360px,calc(100vw-2rem))] h-[min(510px,70vh)] bg-white rounded-3xl border border-[#EEEAE5] shadow-[0_12px_32px_rgba(63,53,50,0.12)] flex flex-col overflow-hidden origin-bottom-right animate-scale-in">
           {/* Header */}
           <div className="px-4 py-3 bg-[#FDF2F4] border-b border-[#F3DCE2] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -160,7 +160,7 @@ export function HelpChat({ context, onNavigate, onOpenBackup }: HelpChatProps) {
               return (
                 <div
                   key={msg.id}
-                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                  className={`flex flex-col animate-fade-up ${isUser ? 'items-end' : 'items-start'}`}
                 >
                   <div
                     className={`max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${

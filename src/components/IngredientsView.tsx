@@ -88,7 +88,7 @@ export function IngredientsView({
       {showAddForm && (
         <form
           onSubmit={handleSubmit}
-          className="p-4 rounded-3xl bg-white border border-[#F3DCE2] space-y-3"
+          className="p-4 rounded-3xl bg-white border border-[#F3DCE2] space-y-3 animate-fade-up"
         >
           <input
             type="text"

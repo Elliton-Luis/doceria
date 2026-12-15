@@ -100,7 +100,7 @@ export function ShoppingView({
         </div>
 
         {showAdd && (
-          <div className="flex gap-2 pt-1">
+          <div className="flex gap-2 pt-1 animate-fade-up">
             <select
               value={selectedAddRecipeId || recipes[0]?.id || ''}
               onChange={(e) => setSelectedAddRecipeId(e.target.value)}

@@ -80,7 +80,7 @@ export function RecipesView({
   // Clean Pastel List View
   if (!activeRecipe) {
     return (
-      <div className="space-y-4">
+      <div key="recipe-list" className="space-y-4 animate-fade-up">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold text-[#3F3532]">Suas Receitas</h2>
@@ -194,7 +194,7 @@ export function RecipesView({
   }
 
   return (
-    <div className="space-y-4">
+    <div key={activeRecipe.id} className="space-y-4 animate-fade-up">
       <button
         type="button"
         onClick={() => {
