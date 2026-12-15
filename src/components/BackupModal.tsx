@@ -32,7 +32,7 @@ export function BackupModal({
     a.download = `doceescala-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
-    setFeedback('Backup baixado com sucesso!')
+    setFeedback('Backup baixado!')
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,9 +41,7 @@ export function BackupModal({
     const reader = new FileReader()
     reader.onload = () => {
       const ok = onImportJson(String(reader.result ?? ''))
-      setFeedback(
-        ok ? 'Dados restaurados com sucesso!' : 'Arquivo inválido. Selecione um backup do DoceEscala.',
-      )
+      setFeedback(ok ? 'Dados restaurados!' : 'Arquivo inválido.')
     }
     reader.readAsText(file)
   }
@@ -51,41 +49,41 @@ export function BackupModal({
   const handleReset = () => {
     if (window.confirm('Restaurar os dados de exemplo? Seus dados atuais serão substituídos.')) {
       onResetDemo()
-      setFeedback('Dados de exemplo restaurados!')
+      setFeedback('Exemplos restaurados!')
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#2D1B18]/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl w-full max-w-md border border-[#EFE5DC] shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#F3EBE3]">
-          <h3 className="font-display text-lg font-bold">Configurações & Backup</h3>
+    <div className="fixed inset-0 z-50 bg-[#3F3532]/25 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl w-full max-w-sm border border-[#EEEAE5] overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#F4F0EC]">
+          <h3 className="text-base font-bold text-[#3F3532]">Configurações</h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#6B524C] hover:bg-[#FAF3EC] cursor-pointer"
+            className="p-1.5 rounded-xl text-[#857A76] hover:bg-[#F6F2EE] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-[#6B524C] mb-1.5">
-              Nome da sua doceria
+            <label className="block text-xs font-semibold text-[#857A76] mb-1">
+              Nome da doceria
             </label>
             <input
               type="text"
               value={state.settings.shopName}
               onChange={(e) => onUpdateSettings({ shopName: e.target.value })}
               placeholder="Ex: Doces da Maria"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-sm font-medium focus:outline-none focus:border-[#D94668]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E3DD] bg-[#FAF8F6] text-sm focus:outline-none focus:border-[#D47A8E]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wide text-[#6B524C] mb-1.5">
-              Valor da sua hora de trabalho (R$/hora)
+            <label className="block text-xs font-semibold text-[#857A76] mb-1">
+              Valor da sua hora (R$/h)
             </label>
             <input
               type="number"
@@ -93,32 +91,26 @@ export function BackupModal({
               step={1}
               value={state.settings.hourlyRate}
               onChange={(e) => onUpdateSettings({ hourlyRate: Number(e.target.value) || 0 })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-sm font-semibold focus:outline-none focus:border-[#D94668]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9E3DD] bg-[#FAF8F6] text-sm font-semibold focus:outline-none focus:border-[#D47A8E]"
             />
-            <p className="text-xs text-[#8C7068] mt-1">
-              Usado quando você ativa "Incluir minha mão de obra" na receita.
-            </p>
           </div>
 
-          <div className="pt-2 border-t border-[#F3EBE3] space-y-2.5">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#6B524C]">
-              Seus dados (salvos no navegador)
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
+          <div className="pt-3 border-t border-[#F4F0EC] space-y-2">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={handleExport}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#FCE7EE] text-[#B82D52] font-bold text-xs hover:bg-[#FAD6E3] cursor-pointer"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#FDF2F4] text-[#8E4A59] font-semibold text-xs hover:bg-[#F9E4E8] cursor-pointer"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-3.5 h-3.5" />
                 Salvar Backup
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[#FAF3EC] text-[#2D1B18] font-bold text-xs hover:bg-[#F1E4D8] cursor-pointer"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#F6F2EE] text-[#3F3532] font-semibold text-xs hover:bg-[#EDE7E1] cursor-pointer"
               >
-                <Upload className="w-4 h-4" />
+                <Upload className="w-3.5 h-3.5" />
                 Restaurar
               </button>
               <input
@@ -133,7 +125,7 @@ export function BackupModal({
             <button
               type="button"
               onClick={handleReset}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#EFE5DC] text-[#8C7068] hover:text-[#B82D52] text-xs font-semibold cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-[#857A76] hover:text-[#8E4A59] text-xs font-medium cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Restaurar exemplos iniciais
@@ -141,7 +133,7 @@ export function BackupModal({
           </div>
 
           {feedback && (
-            <div className="p-3 rounded-xl bg-[#DCFCE7] text-[#15803D] text-xs font-semibold text-center">
+            <div className="p-2.5 rounded-xl bg-[#EBF5EE] text-[#4F7D5E] text-xs font-semibold text-center">
               {feedback}
             </div>
           )}

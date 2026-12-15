@@ -77,19 +77,19 @@ export function RecipesView({
     onSelectRecipe(created.id)
   }
 
-  // Clean List View
+  // Clean Pastel List View
   if (!activeRecipe) {
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold">Suas Receitas</h2>
-            <p className="text-xs text-[#8C7068]">Toque em um doce para calcular preço e lucro.</p>
+            <h2 className="text-xl font-bold text-[#3F3532]">Suas Receitas</h2>
+            <p className="text-xs text-[#857A76]">Toque em um doce para ver custo e lucro.</p>
           </div>
           <button
             type="button"
             onClick={handleCreateRecipe}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#D94668] hover:bg-[#B82D52] text-white font-bold text-xs shadow-xs cursor-pointer shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#D47A8E] hover:bg-[#C2657A] text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             Novo doce
@@ -97,12 +97,12 @@ export function RecipesView({
         </div>
 
         {recipes.length === 0 ? (
-          <div className="p-8 rounded-3xl bg-white border border-dashed border-[#DFD1C5] text-center space-y-3">
-            <p className="font-bold text-sm">Nenhum doce cadastrado ainda</p>
+          <div className="p-8 rounded-3xl bg-white border border-[#EEEAE5] text-center space-y-3">
+            <p className="text-sm font-semibold text-[#857A76]">Nenhum doce cadastrado ainda</p>
             <button
               type="button"
               onClick={handleCreateRecipe}
-              className="px-4 py-2.5 rounded-xl bg-[#D94668] text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#D47A8E] text-white text-xs font-semibold cursor-pointer"
             >
               + Criar primeiro doce
             </button>
@@ -117,29 +117,32 @@ export function RecipesView({
                   key={recipe.id}
                   type="button"
                   onClick={() => onSelectRecipe(recipe.id)}
-                  className="w-full text-left p-4 rounded-2xl bg-white border border-[#EFE5DC] hover:border-[#D94668]/50 transition-all cursor-pointer flex items-center justify-between gap-3"
+                  className="w-full text-left p-4 rounded-2xl bg-white border border-[#EEEAE5] hover:border-[#E5C6CE] transition-colors cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-2xl leading-none">{recipe.emoji}</span>
+                    <span className="w-10 h-10 rounded-xl bg-[#FAF8F6] flex items-center justify-center text-xl shrink-0">
+                      {recipe.emoji}
+                    </span>
                     <div className="min-w-0">
-                      <h3 className="font-bold text-sm text-[#2D1B18] truncate">{recipe.name}</h3>
-                      <p className="text-xs text-[#8C7068]">
+                      <h3 className="font-semibold text-sm text-[#3F3532] truncate">
+                        {recipe.name}
+                      </h3>
+                      <p className="text-xs text-[#857A76]">
                         Custo {formatBRL(metrics.unitCost)} · Venda {formatBRL(recipe.sellingPrice)}
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p
-                      className={`font-extrabold text-sm ${
-                        isLoss ? 'text-red-600' : 'text-[#15803D]'
+                    <span
+                      className={`inline-block px-2.5 py-1 rounded-xl text-xs font-bold ${
+                        isLoss
+                          ? 'bg-[#FCEAEA] text-[#B85C5C]'
+                          : 'bg-[#EBF5EE] text-[#4F7D5E]'
                       }`}
                     >
                       {isLoss ? 'Prejuízo' : `+${formatBRL(metrics.netProfitPerUnit)}`}
-                    </p>
-                    <p className="text-[11px] text-[#8C7068]">
-                      {formatPercent(metrics.profitMarginPercent)} lucro
-                    </p>
+                    </span>
                   </div>
                 </button>
               )
@@ -150,7 +153,7 @@ export function RecipesView({
     )
   }
 
-  // Focused Recipe Calculator
+  // Focused Pastel Calculator
   const metrics = calculateRecipeMetrics(activeRecipe, ingredientsMap, settings)
   const selectedNewIng = ingredientsMap.get(newIngId) ?? ingredients[0]
   const availableNewUnits = selectedNewIng
@@ -192,32 +195,31 @@ export function RecipesView({
 
   return (
     <div className="space-y-4">
-      {/* Minimal Back Header */}
       <button
         type="button"
         onClick={() => {
           setShowAddIngredient(false)
           onSelectRecipe(null)
         }}
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8C7068] hover:text-[#2D1B18] cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#857A76] hover:text-[#3F3532] cursor-pointer"
       >
         <ArrowLeft className="w-4 h-4" />
         Todas as receitas
       </button>
 
-      {/* 1. Core Result Card (Cost -> Price -> Profit) */}
-      <section className="p-5 rounded-3xl bg-white border-2 border-[#EFE5DC] space-y-4">
+      {/* 1. Core Result Card */}
+      <section className="p-5 rounded-3xl bg-white border border-[#EEEAE5] space-y-4">
         <div className="flex items-center gap-2.5">
-          <span className="text-2xl">{activeRecipe.emoji}</span>
+          <span className="text-xl">{activeRecipe.emoji}</span>
           <input
             type="text"
             value={activeRecipe.name}
             onChange={(e) => onUpdateRecipe(activeRecipe.id, { name: e.target.value })}
             aria-label="Nome do doce"
-            className="flex-1 min-w-0 font-display text-xl font-bold bg-transparent border-b border-transparent focus:border-[#D94668] focus:outline-none py-0.5"
+            className="flex-1 min-w-0 text-lg font-bold text-[#3F3532] bg-transparent border-b border-transparent focus:border-[#D47A8E] focus:outline-none py-0.5"
           />
-          <div className="flex items-center gap-1 shrink-0 bg-[#FAF5F0] px-2.5 py-1.5 rounded-xl">
-            <span className="text-[11px] text-[#8C7068]">Rende</span>
+          <div className="flex items-center gap-1.5 shrink-0 bg-[#FAF8F6] px-2.5 py-1.5 rounded-xl border border-[#EEEAE5]">
+            <span className="text-[11px] text-[#857A76]">Rende</span>
             <input
               type="number"
               min={1}
@@ -229,22 +231,20 @@ export function RecipesView({
                 })
               }
               aria-label="Rendimento"
-              className="w-11 text-center font-extrabold text-sm bg-white rounded-lg py-0.5 border border-[#E5D8CC] focus:outline-none focus:border-[#D94668]"
+              className="w-10 text-center font-bold text-xs bg-white rounded-lg py-0.5 border border-[#E9E3DD] focus:outline-none focus:border-[#D47A8E]"
             />
           </div>
         </div>
 
         {/* 3 Key Numbers */}
-        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#F5EDE6] items-center">
+        <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#F4F0EC] items-center">
           <div>
-            <p className="text-[11px] font-semibold text-[#8C7068]">Custo / un</p>
-            <p className="font-display text-xl font-bold text-[#2D1B18]">
-              {formatBRL(metrics.unitCost)}
-            </p>
+            <p className="text-[11px] text-[#857A76]">Custo / un</p>
+            <p className="text-lg font-bold text-[#3F3532]">{formatBRL(metrics.unitCost)}</p>
           </div>
 
           <div>
-            <p className="text-[11px] font-semibold text-[#D94668]">Seu preço (R$)</p>
+            <p className="text-[11px] font-semibold text-[#8E4A59]">Seu preço</p>
             <input
               type="number"
               min={0}
@@ -255,15 +255,15 @@ export function RecipesView({
                   sellingPrice: Math.max(0, Number(e.target.value) || 0),
                 })
               }
-              className="w-full px-2.5 py-1 rounded-xl border-2 border-[#D94668]/40 bg-[#FFFBF7] font-display text-xl font-bold text-[#2D1B18] focus:outline-none focus:border-[#D94668]"
+              className="w-full px-2.5 py-1 rounded-xl border border-[#E5C6CE] bg-[#FDF2F4] text-lg font-bold text-[#3F3532] focus:outline-none focus:border-[#D47A8E]"
             />
           </div>
 
           <div className="text-right">
-            <p className="text-[11px] font-semibold text-[#8C7068]">Lucro / un</p>
+            <p className="text-[11px] text-[#857A76]">Lucro / un</p>
             <p
-              className={`font-display text-xl font-bold ${
-                metrics.netProfitPerUnit > 0 ? 'text-[#15803D]' : 'text-red-600'
+              className={`text-lg font-bold ${
+                metrics.netProfitPerUnit > 0 ? 'text-[#4F7D5E]' : 'text-[#B85C5C]'
               }`}
             >
               {formatBRL(metrics.netProfitPerUnit)}
@@ -271,11 +271,12 @@ export function RecipesView({
           </div>
         </div>
 
-        {/* Simple 1-line helper */}
-        <div className="flex items-center justify-between gap-2 text-xs bg-[#FAF5F0] px-3.5 py-2.5 rounded-xl">
-          <span className="text-[#6B524C]">
-            Receita toda lucra{' '}
-            <strong className={metrics.totalRecipeProfit > 0 ? 'text-[#15803D]' : 'text-red-600'}>
+        <div className="flex items-center justify-between gap-2 text-xs bg-[#FAF8F6] px-3.5 py-2.5 rounded-xl">
+          <span className="text-[#857A76]">
+            Receita lucra{' '}
+            <strong
+              className={metrics.totalRecipeProfit > 0 ? 'text-[#4F7D5E]' : 'text-[#B85C5C]'}
+            >
               {formatBRL(metrics.totalRecipeProfit)}
             </strong>{' '}
             ({formatPercent(metrics.profitMarginPercent)})
@@ -287,23 +288,23 @@ export function RecipesView({
                 sellingPrice: Number(metrics.suggestedPriceSafe.toFixed(2)),
               })
             }
-            className="text-[#B82D52] font-bold hover:underline cursor-pointer shrink-0"
+            className="text-[#8E4A59] font-semibold hover:underline cursor-pointer shrink-0"
           >
-            Usar {formatBRL(metrics.suggestedPriceSafe)}
+            Sugestão: {formatBRL(metrics.suggestedPriceSafe)}
           </button>
         </div>
       </section>
 
-      {/* 2. Ingredients (Essential, clean list) */}
-      <section className="p-4 rounded-2xl bg-white border border-[#EFE5DC] space-y-3">
+      {/* 2. Ingredients */}
+      <section className="p-4 rounded-2xl bg-white border border-[#EEEAE5] space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-bold text-sm">Ingredientes</h3>
-          <span className="text-xs font-bold text-[#8C7068]">
+          <h3 className="font-semibold text-sm text-[#3F3532]">Ingredientes</h3>
+          <span className="text-xs font-semibold text-[#857A76]">
             {formatBRL(metrics.ingredientsCost)}
           </span>
         </div>
 
-        <div className="divide-y divide-[#F6EFE9]">
+        <div className="divide-y divide-[#F4F0EC]">
           {activeRecipe.items.map((item, idx) => {
             const ing = ingredientsMap.get(item.ingredientId)
             if (!ing) return null
@@ -314,7 +315,7 @@ export function RecipesView({
                 key={`${item.ingredientId}-${idx}`}
                 className="py-2.5 flex items-center justify-between gap-2"
               >
-                <span className="text-xs font-semibold text-[#2D1B18] truncate flex-1">
+                <span className="text-xs font-medium text-[#3F3532] truncate flex-1">
                   {ing.name}
                 </span>
 
@@ -327,14 +328,14 @@ export function RecipesView({
                     onChange={(e) =>
                       handleUpdateItem(idx, { quantity: Number(e.target.value) || 0 })
                     }
-                    className="w-14 px-1.5 py-1 rounded-lg border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-bold text-center"
+                    className="w-13 px-1.5 py-1 rounded-lg border border-[#E9E3DD] bg-[#FAF8F6] text-xs font-semibold text-center"
                   />
                   <select
                     value={item.unit}
                     onChange={(e) =>
                       handleUpdateItem(idx, { unit: e.target.value as RecipeUnit })
                     }
-                    className="px-1.5 py-1 rounded-lg border border-[#E5D8CC] bg-[#FFFBF7] text-[11px] font-semibold max-w-[115px]"
+                    className="px-1.5 py-1 rounded-lg border border-[#E9E3DD] bg-[#FAF8F6] text-[11px] max-w-[115px]"
                   >
                     {units.map((u) => (
                       <option key={u} value={u}>
@@ -342,13 +343,13 @@ export function RecipesView({
                       </option>
                     ))}
                   </select>
-                  <span className="text-xs font-bold text-[#6B524C] w-14 text-right">
+                  <span className="text-xs font-semibold text-[#857A76] w-14 text-right">
                     {formatBRL(itemCost)}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleRemoveItem(idx)}
-                    className="p-1 text-[#C4B0A8] hover:text-red-600 cursor-pointer"
+                    className="p-1 text-[#C8BFBA] hover:text-[#B85C5C] cursor-pointer"
                     aria-label="Remover ingrediente"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -360,7 +361,7 @@ export function RecipesView({
         </div>
 
         {showAddIngredient ? (
-          <div className="pt-2 border-t border-[#F3EBE3] space-y-2">
+          <div className="pt-2 border-t border-[#F4F0EC] space-y-2">
             <select
               value={selectedNewIng?.id ?? ''}
               onChange={(e) => {
@@ -372,7 +373,7 @@ export function RecipesView({
                   if (!compat.includes(newUnit)) setNewUnit(compat[0])
                 }
               }}
-              className="w-full px-3 py-2 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-semibold"
+              className="w-full px-3 py-2 rounded-xl border border-[#E9E3DD] bg-[#FAF8F6] text-xs"
             >
               {ingredients.map((ing) => (
                 <option key={ing.id} value={ing.id}>
@@ -387,12 +388,12 @@ export function RecipesView({
                 step="any"
                 value={newQty}
                 onChange={(e) => setNewQty(e.target.value)}
-                className="w-20 px-2.5 py-2 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-bold text-center"
+                className="w-18 px-2.5 py-2 rounded-xl border border-[#E9E3DD] bg-[#FAF8F6] text-xs font-semibold text-center"
               />
               <select
                 value={availableNewUnits.includes(newUnit) ? newUnit : availableNewUnits[0]}
                 onChange={(e) => setNewUnit(e.target.value as RecipeUnit)}
-                className="flex-1 px-2.5 py-2 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-semibold"
+                className="flex-1 px-2.5 py-2 rounded-xl border border-[#E9E3DD] bg-[#FAF8F6] text-xs"
               >
                 {availableNewUnits.map((u) => (
                   <option key={u} value={u}>
@@ -403,7 +404,7 @@ export function RecipesView({
               <button
                 type="button"
                 onClick={handleAddItem}
-                className="px-4 py-2 rounded-xl bg-[#D94668] text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#D47A8E] text-white text-xs font-semibold cursor-pointer"
               >
                 Incluir
               </button>
@@ -413,22 +414,22 @@ export function RecipesView({
           <button
             type="button"
             onClick={() => setShowAddIngredient(true)}
-            className="w-full py-2 rounded-xl border border-dashed border-[#DFD1C5] text-xs font-bold text-[#6B524C] hover:border-[#D94668] hover:text-[#D94668] transition-colors cursor-pointer"
+            className="w-full py-2 rounded-xl border border-dashed border-[#E2DAD3] text-xs font-semibold text-[#857A76] hover:border-[#D47A8E] hover:text-[#8E4A59] transition-colors cursor-pointer"
           >
             + Adicionar ingrediente
           </button>
         )}
       </section>
 
-      {/* 3. Progressive Disclosure: Extra Costs (hidden by default) */}
+      {/* 3. Hidden Extra Costs */}
       <Disclosure
         title="Embalagem, gás e mão de obra"
         summary={`+${formatBRL(extrasPerUnit)}/un`}
       >
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-[11px] font-bold text-[#6B524C] mb-1">
-              Embalagem por unidade (R$)
+            <label className="block text-[11px] font-semibold text-[#857A76] mb-1">
+              Embalagem / un (R$)
             </label>
             <input
               type="number"
@@ -440,13 +441,13 @@ export function RecipesView({
                   packagingCostPerUnit: Math.max(0, Number(e.target.value) || 0),
                 })
               }
-              className="w-full px-3 py-2 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-bold"
+              className="w-full px-3 py-2 rounded-xl border border-[#E9E3DD] bg-[#FAF8F6] text-xs font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#6B524C] mb-1">
-              Gás e luz (% dos ingredientes)
+            <label className="block text-[11px] font-semibold text-[#857A76] mb-1">
+              Gás e luz (%)
             </label>
             <div className="flex gap-1">
               {[5, 10, 15].map((pct) => (
@@ -454,10 +455,10 @@ export function RecipesView({
                   key={pct}
                   type="button"
                   onClick={() => onUpdateRecipe(activeRecipe.id, { gasEnergyPercent: pct })}
-                  className={`flex-1 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-semibold cursor-pointer ${
                     activeRecipe.gasEnergyPercent === pct
-                      ? 'bg-[#2D1B18] text-white'
-                      : 'bg-[#FAF5F0] text-[#6B524C]'
+                      ? 'bg-[#FDF2F4] text-[#8E4A59] border border-[#E5C6CE]'
+                      : 'bg-[#FAF8F6] text-[#857A76]'
                   }`}
                 >
                   {pct}%
@@ -467,15 +468,15 @@ export function RecipesView({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F6EFE9]">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#2D1B18] cursor-pointer">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F4F0EC]">
+          <label className="inline-flex items-center gap-2 text-xs text-[#3F3532] cursor-pointer">
             <input
               type="checkbox"
               checked={activeRecipe.includeLabor}
               onChange={(e) =>
                 onUpdateRecipe(activeRecipe.id, { includeLabor: e.target.checked })
               }
-              className="w-4 h-4 accent-[#D94668]"
+              className="w-4 h-4 accent-[#D47A8E]"
             />
             Incluir meu tempo ({activeRecipe.prepTimeMinutes} min)
           </label>
@@ -490,42 +491,44 @@ export function RecipesView({
                   prepTimeMinutes: Math.max(0, Number(e.target.value) || 0),
                 })
               }
-              className="w-16 px-2 py-1 rounded-lg border border-[#E5D8CC] text-xs font-bold text-center"
+              className="w-16 px-2 py-1 rounded-lg border border-[#E9E3DD] text-xs font-semibold text-center"
             />
           )}
         </div>
       </Disclosure>
 
-      {/* 4. Progressive Disclosure: Card & iFood Prices (hidden by default) */}
+      {/* 4. Hidden Card & iFood */}
       <Disclosure
         title="Taxas de Cartão e iFood"
         summary={`iFood: ${formatBRL(metrics.ifoodPriceSameProfit)}`}
       >
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="p-3 rounded-xl bg-[#FAF5F0]">
-            <span className="text-[#8C7068] block">No Cartão (4%)</span>
-            <strong className="text-sm">{formatBRL(metrics.cardPriceSameProfit)}</strong>
+          <div className="p-3 rounded-xl bg-[#FAF8F6]">
+            <span className="text-[#857A76] block">No Cartão (4%)</span>
+            <strong className="text-sm text-[#3F3532]">
+              {formatBRL(metrics.cardPriceSameProfit)}
+            </strong>
           </div>
-          <div className="p-3 rounded-xl bg-[#FAF5F0]">
-            <span className="text-[#8C7068] block">No iFood (23%)</span>
-            <strong className="text-sm">{formatBRL(metrics.ifoodPriceSameProfit)}</strong>
+          <div className="p-3 rounded-xl bg-[#FAF8F6]">
+            <span className="text-[#857A76] block">No iFood (23%)</span>
+            <strong className="text-sm text-[#3F3532]">
+              {formatBRL(metrics.ifoodPriceSameProfit)}
+            </strong>
           </div>
         </div>
 
         <div>
-          <p className="text-[11px] font-bold text-[#8C7068] mb-1.5">
-            Descontar taxa do cálculo principal:
-          </p>
+          <p className="text-[11px] text-[#857A76] mb-1.5">Descontar taxa do cálculo principal:</p>
           <div className="grid grid-cols-4 gap-1">
             {FEE_PRESETS.map((p) => (
               <button
                 key={p.label}
                 type="button"
                 onClick={() => onUpdateRecipe(activeRecipe.id, { defaultFeePercent: p.value })}
-                className={`py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                className={`py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer ${
                   activeRecipe.defaultFeePercent === p.value
-                    ? 'bg-[#2D1B18] text-white'
-                    : 'bg-[#FAF5F0] text-[#6B524C]'
+                    ? 'bg-[#FDF2F4] text-[#8E4A59] border border-[#E5C6CE]'
+                    : 'bg-[#FAF8F6] text-[#857A76]'
                 }`}
               >
                 {p.label}
@@ -535,7 +538,7 @@ export function RecipesView({
         </div>
       </Disclosure>
 
-      {/* 5. Progressive Disclosure: Actions & Customization (hidden by default) */}
+      {/* 5. Hidden Options */}
       <Disclosure title="Mais opções">
         <div className="flex items-center gap-1.5 flex-wrap">
           {EMOJI_OPTIONS.map((em) => (
@@ -544,7 +547,9 @@ export function RecipesView({
               type="button"
               onClick={() => onUpdateRecipe(activeRecipe.id, { emoji: em })}
               className={`w-8 h-8 rounded-lg text-base flex items-center justify-center cursor-pointer ${
-                activeRecipe.emoji === em ? 'bg-[#FCE7EE] ring-1 ring-[#D94668]' : 'bg-[#FAF5F0]'
+                activeRecipe.emoji === em
+                  ? 'bg-[#FDF2F4] border border-[#E5C6CE]'
+                  : 'bg-[#FAF8F6]'
               }`}
             >
               {em}
@@ -556,7 +561,7 @@ export function RecipesView({
           <button
             type="button"
             onClick={() => onSendToShopping(activeRecipe.id, activeRecipe.yieldUnits * 2)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#DCFCE7] text-[#15803D] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EBF5EE] text-[#4F7D5E] text-xs font-semibold cursor-pointer"
           >
             <ShoppingCart className="w-3.5 h-3.5" />
             Lista de compras
@@ -567,7 +572,7 @@ export function RecipesView({
               const dup = onDuplicateRecipe(activeRecipe.id)
               if (dup) onSelectRecipe(dup.id)
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FAF5F0] text-[#2D1B18] text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F6F2EE] text-[#3F3532] text-xs font-semibold cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             Duplicar
@@ -580,7 +585,7 @@ export function RecipesView({
                 onSelectRecipe(null)
               }
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FCEAEA] text-[#B85C5C] text-xs font-semibold cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Excluir
