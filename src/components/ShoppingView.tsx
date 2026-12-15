@@ -1,8 +1,9 @@
 import { Check, CheckSquare, Copy, Minus, Plus, Square, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { calculateShoppingList } from '../lib/calculations'
-import { formatBaseQuantity, formatBRL, formatNumber } from '../lib/format'
+import { formatBaseQuantity, formatBRL } from '../lib/format'
 import type { BusinessSettings, Ingredient, ProductionOrderItem, Recipe } from '../types'
+import { Disclosure } from './Disclosure'
 
 interface ShoppingViewProps {
   recipes: Recipe[]
@@ -23,6 +24,7 @@ export function ShoppingView({
   onSetShoppingPlan,
   onToggleChecked,
 }: ShoppingViewProps) {
+  const [showAdd, setShowAdd] = useState(false)
   const [selectedAddRecipeId, setSelectedAddRecipeId] = useState<string>(recipes[0]?.id ?? '')
   const [copied, setCopied] = useState(false)
 
@@ -44,23 +46,17 @@ export function ShoppingView({
     }
   }
 
-  const handleAddRecipeToPlan = () => {
+  const handleAddRecipe = () => {
     const targetId = selectedAddRecipeId || recipes[0]?.id
     if (!targetId) return
     const rec = recipes.find((r) => r.id === targetId)
     if (!rec) return
     const current = shoppingPlan.find((p) => p.recipeId === targetId)?.targetUnits ?? 0
     handleUpdateUnits(targetId, current + rec.yieldUnits)
+    setShowAdd(false)
   }
 
   const handleCopyWhatsApp = async () => {
-    const prodLines = shoppingPlan
-      .map((p) => {
-        const rec = recipes.find((r) => r.id === p.recipeId)
-        return rec ? `• ${p.targetUnits} ${rec.unitLabel}(s) de ${rec.name}` : ''
-      })
-      .filter(Boolean)
-
     const itemLines = summary.items.map(
       (item) =>
         `${checkedIds.includes(item.ingredient.id) ? '✅' : '⬜'} ${item.packagesToBuy}x ${
@@ -69,17 +65,12 @@ export function ShoppingView({
           item.estimatedMarketCost,
         )}`,
     )
-
     const text = [
-      `🛒 *Lista de Compras — ${settings.shopName || 'DoceEscala'}*`,
+      `🛒 *Lista de Compras*`,
       '',
-      '📦 *Produção planejada:*',
-      ...prodLines,
-      '',
-      '🧾 *Comprar no mercado:*',
       ...itemLines,
       '',
-      `💰 *Total estimado no mercado:* ${formatBRL(summary.totalMarketCost)}`,
+      `💰 *Total estimado:* ${formatBRL(summary.totalMarketCost)}`,
     ].join('\n')
 
     try {
@@ -87,132 +78,100 @@ export function ShoppingView({
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Fallback ignored
+      // ignore
     }
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold">Lista de Compras Automática</h2>
-          <p className="text-sm text-[#6B524C]">
-            Informe quantos doces vai produzir e descubra quantas embalagens comprar no mercado.
-          </p>
-        </div>
-
-        {summary.items.length > 0 && (
-          <button
-            type="button"
-            onClick={handleCopyWhatsApp}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs shadow-xs cursor-pointer shrink-0"
-          >
-            {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            {copied ? 'Copiado para o WhatsApp!' : 'Copiar para WhatsApp'}
-          </button>
-        )}
-      </div>
-
-      {/* Production Selector */}
-      <section className="p-5 rounded-3xl bg-white border border-[#EFE5DC] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 className="font-bold text-base">O que você vai produzir?</h3>
+    <div className="space-y-4">
+      {/* 1. What to produce */}
+      <section className="p-4 rounded-3xl bg-white border border-[#EFE5DC] space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-sm">Quanto você vai fazer?</h2>
           {recipes.length > 0 && (
-            <div className="flex gap-2">
-              <select
-                value={selectedAddRecipeId || recipes[0]?.id || ''}
-                onChange={(e) => setSelectedAddRecipeId(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-semibold max-w-[200px]"
-              >
-                {recipes.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.emoji} {r.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={handleAddRecipeToPlan}
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#D94668] hover:bg-[#B82D52] text-white text-xs font-bold cursor-pointer shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Adicionar
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowAdd((v) => !v)}
+              className="text-xs font-bold text-[#D94668] cursor-pointer"
+            >
+              {showAdd ? 'Fechar' : '+ Adicionar doce'}
+            </button>
           )}
         </div>
 
+        {showAdd && (
+          <div className="flex gap-2 pt-1">
+            <select
+              value={selectedAddRecipeId || recipes[0]?.id || ''}
+              onChange={(e) => setSelectedAddRecipeId(e.target.value)}
+              className="flex-1 px-3 py-2 rounded-xl border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-semibold"
+            >
+              {recipes.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.emoji} {r.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleAddRecipe}
+              className="px-4 py-2 rounded-xl bg-[#D94668] text-white text-xs font-bold cursor-pointer"
+            >
+              Incluir
+            </button>
+          </div>
+        )}
+
         {shoppingPlan.length === 0 ? (
-          <p className="text-sm text-[#8C7068] py-4 text-center">
-            Adicione uma receita acima (ex: 100 brigadeiros) para gerar sua lista de compras.
+          <p className="text-xs text-[#8C7068] py-3 text-center">
+            Toque em "+ Adicionar doce" para gerar sua lista de compras.
           </p>
         ) : (
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[#F6EFE9]">
             {shoppingPlan.map((order) => {
               const rec = recipes.find((r) => r.id === order.recipeId)
               if (!rec) return null
-              const batches = order.targetUnits / Math.max(1, rec.yieldUnits)
               return (
                 <div
                   key={order.recipeId}
-                  className="p-3.5 rounded-2xl bg-[#FAF5F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="py-2.5 flex items-center justify-between gap-2"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-2xl">{rec.emoji}</span>
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm text-[#2D1B18] truncate">{rec.name}</p>
-                      <p className="text-xs text-[#8C7068]">
-                        Equivale a <strong>{formatNumber(batches, 1)} receita(s)</strong> (rende{' '}
-                        {rec.yieldUnits} cada)
-                      </p>
-                    </div>
-                  </div>
+                  <span className="text-sm font-semibold truncate">
+                    {rec.emoji} {rec.name}
+                  </span>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-2">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() =>
                         handleUpdateUnits(rec.id, Math.max(0, order.targetUnits - rec.yieldUnits))
                       }
-                      className="p-2 rounded-xl bg-white border border-[#EAE0D7] text-[#6B524C] hover:text-[#D94668] cursor-pointer"
-                      title={`-${rec.yieldUnits} (1 receita)`}
+                      className="p-1.5 rounded-lg bg-[#FAF5F0] text-[#6B524C] cursor-pointer"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        min={1}
-                        step={1}
-                        value={order.targetUnits}
-                        onChange={(e) => handleUpdateUnits(rec.id, Number(e.target.value) || 0)}
-                        className="w-20 px-2.5 py-1.5 rounded-xl bg-white border border-[#E5D8CC] text-sm font-extrabold text-center focus:outline-none focus:border-[#D94668]"
-                      />
-                      <span className="text-xs font-semibold text-[#6B524C]">
-                        {rec.unitLabel}(s)
-                      </span>
-                    </div>
-
+                    <input
+                      type="number"
+                      min={1}
+                      value={order.targetUnits}
+                      onChange={(e) => handleUpdateUnits(rec.id, Number(e.target.value) || 0)}
+                      className="w-16 py-1 rounded-lg border border-[#E5D8CC] bg-[#FFFBF7] text-xs font-extrabold text-center"
+                    />
                     <button
                       type="button"
                       onClick={() =>
                         handleUpdateUnits(rec.id, order.targetUnits + rec.yieldUnits)
                       }
-                      className="p-2 rounded-xl bg-white border border-[#EAE0D7] text-[#6B524C] hover:text-[#15803D] cursor-pointer"
-                      title={`+${rec.yieldUnits} (1 receita)`}
+                      className="p-1.5 rounded-lg bg-[#FAF5F0] text-[#6B524C] cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
-
                     <button
                       type="button"
                       onClick={() => handleUpdateUnits(rec.id, 0)}
-                      className="p-2 rounded-xl text-[#9B827A] hover:text-red-600 cursor-pointer ml-1"
-                      title="Remover"
+                      className="p-1 text-[#C4B0A8] hover:text-red-600 cursor-pointer"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -222,51 +181,28 @@ export function ShoppingView({
         )}
       </section>
 
-      {/* Financial Summary for this Batch */}
+      {/* 2. Clean Market Checklist */}
       {summary.items.length > 0 && (
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-4 rounded-2xl bg-[#2D1B18] text-white">
-            <p className="text-xs text-[#FFD4E0] font-semibold">Levar para o mercado</p>
-            <p className="font-display text-2xl font-bold mt-1">
-              {formatBRL(summary.totalMarketCost)}
-            </p>
-            <p className="text-[11px] text-white/70 mt-0.5">
-              Comprando embalagens fechadas
-            </p>
+        <section className="p-4 rounded-3xl bg-white border border-[#EFE5DC] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="font-bold text-sm">Comprar no mercado</h3>
+              <p className="text-xs text-[#8C7068]">
+                Total estimado:{' '}
+                <strong className="text-[#2D1B18]">{formatBRL(summary.totalMarketCost)}</strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyWhatsApp}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-bold text-xs cursor-pointer shrink-0"
+            >
+              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? 'Copiado!' : 'WhatsApp'}
+            </button>
           </div>
 
-          <div className="p-4 rounded-2xl bg-white border border-[#EFE5DC]">
-            <p className="text-xs text-[#6B524C] font-semibold">Custo real usado no lote</p>
-            <p className="font-display text-2xl font-bold mt-1 text-[#2D1B18]">
-              {formatBRL(summary.totalConsumedCost)}
-            </p>
-            <p className="text-[11px] text-[#8C7068] mt-0.5">
-              + {formatBRL(summary.totalPackagingCost)} em embalagens · sobra fica no estoque
-            </p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-[#DCFCE7]/55 border border-[#bbf7d0]">
-            <p className="text-xs text-[#15803D] font-bold">Lucro previsto desse lote</p>
-            <p className="font-display text-2xl font-bold mt-1 text-[#15803D]">
-              {formatBRL(summary.estimatedProfit)}
-            </p>
-            <p className="text-[11px] text-[#166534] mt-0.5">
-              Faturamento: {formatBRL(summary.estimatedRevenue)}
-            </p>
-          </div>
-        </section>
-      )}
-
-      {/* Shopping Checklist */}
-      {summary.items.length > 0 && (
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-lg font-bold">
-              Itens para comprar ({checkedIds.length}/{summary.items.length} no carrinho)
-            </h3>
-          </div>
-
-          <div className="space-y-2">
+          <div className="divide-y divide-[#F6EFE9]">
             {summary.items.map((item) => {
               const isChecked = checkedIds.includes(item.ingredient.id)
               return (
@@ -274,42 +210,33 @@ export function ShoppingView({
                   key={item.ingredient.id}
                   type="button"
                   onClick={() => onToggleChecked(item.ingredient.id)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                    isChecked
-                      ? 'bg-[#F7F3EF] border-[#EAE0D7] opacity-65'
-                      : 'bg-white border-[#EFE5DC] hover:border-[#D94668]/40'
+                  className={`w-full text-left py-3 flex items-center justify-between gap-3 cursor-pointer ${
+                    isChecked ? 'opacity-50' : ''
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     {isChecked ? (
-                      <CheckSquare className="w-5 h-5 text-[#15803D] shrink-0" />
+                      <CheckSquare className="w-4 h-4 text-[#15803D] shrink-0" />
                     ) : (
-                      <Square className="w-5 h-5 text-[#B6A199] shrink-0" />
+                      <Square className="w-4 h-4 text-[#C4B0A8] shrink-0" />
                     )}
                     <div className="min-w-0">
                       <p
-                        className={`font-bold text-sm truncate ${
+                        className={`text-sm font-semibold truncate ${
                           isChecked ? 'line-through text-[#8C7068]' : 'text-[#2D1B18]'
                         }`}
                       >
-                        <span className="text-[#D94668] font-extrabold mr-1.5">
-                          {item.packagesToBuy}x
-                        </span>
-                        {item.ingredient.name}{' '}
-                        <span className="font-normal text-[#8C7068]">
-                          ({item.ingredient.packageSize}
-                          {item.ingredient.packageUnit})
-                        </span>
+                        <strong className="text-[#D94668] mr-1">{item.packagesToBuy}x</strong>
+                        {item.ingredient.name}
                       </p>
-                      <p className="text-xs text-[#8C7068]">
-                        Receita usa {formatBaseQuantity(item.totalBaseNeeded, item.baseUnit)}
-                        {item.leftoverBase > 1 &&
-                          ` · Sobra ${formatBaseQuantity(item.leftoverBase, item.baseUnit)} no estoque`}
+                      <p className="text-[11px] text-[#8C7068]">
+                        Emb. {item.ingredient.packageSize}
+                        {item.ingredient.packageUnit} · usa{' '}
+                        {formatBaseQuantity(item.totalBaseNeeded, item.baseUnit)}
                       </p>
                     </div>
                   </div>
-
-                  <span className="font-extrabold text-sm text-[#2D1B18] shrink-0">
+                  <span className="text-xs font-bold text-[#2D1B18] shrink-0">
                     {formatBRL(item.estimatedMarketCost)}
                   </span>
                 </button>
@@ -317,6 +244,29 @@ export function ShoppingView({
             })}
           </div>
         </section>
+      )}
+
+      {/* 3. Hidden Financial Summary (only if opened) */}
+      {summary.items.length > 0 && (
+        <Disclosure
+          title="Ver lucro previsto deste lote"
+          summary={formatBRL(summary.estimatedProfit)}
+        >
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            <div className="p-2.5 rounded-xl bg-[#FAF5F0]">
+              <span className="text-[#8C7068] block">Gasto real</span>
+              <strong>{formatBRL(summary.totalConsumedCost + summary.totalPackagingCost)}</strong>
+            </div>
+            <div className="p-2.5 rounded-xl bg-[#FAF5F0]">
+              <span className="text-[#8C7068] block">Vendas</span>
+              <strong>{formatBRL(summary.estimatedRevenue)}</strong>
+            </div>
+            <div className="p-2.5 rounded-xl bg-[#DCFCE7]/60">
+              <span className="text-[#15803D] block">Lucro</span>
+              <strong className="text-[#15803D]">{formatBRL(summary.estimatedProfit)}</strong>
+            </div>
+          </div>
+        </Disclosure>
       )}
     </div>
   )

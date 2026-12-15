@@ -68,7 +68,7 @@ export interface ProductionOrderItem {
   targetUnits: number
 }
 
-export type AppTab = 'home' | 'ingredients' | 'recipes' | 'goals' | 'shopping'
+export type AppTab = 'recipes' | 'goals' | 'shopping' | 'ingredients'
 
 export interface AppState {
   ingredients: Ingredient[]
